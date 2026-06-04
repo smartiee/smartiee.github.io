@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anuj Kumar — Senior Backend Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:       #06080f;
+    --bg2:      #0b0e1c;
+    --bg3:      #101426;
+    --border:   rgba(0,180,255,0.12);
+    --blue:     #00b4ff;
+    --blue-dim: rgba(0,180,255,0.18);
+    --gold:     #ffcc44;
+    --text:     #c2d4e8;
+    --muted:    #4a6580;
+    --white:    #e8f2ff;
+    --font-mono: 'Space Mono', monospace;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--blue); color: #000; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--blue-dim); border-radius: 2px; }
+
+  /* CURSOR */
+  .cursor-glow {
+    pointer-events: none; position: fixed; z-index: 9999;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(600px circle at var(--cx,-999px) var(--cy,-999px),
+      rgba(0,180,255,0.055) 0%, rgba(0,140,210,0.025) 30%, transparent 70%);
+  }
+  .cursor-dot {
+    pointer-events: none; position: fixed; z-index: 10000;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 12px 4px rgba(0,180,255,0.6), 0 0 30px 8px rgba(0,180,255,0.2);
+    transform: translate(-50%,-50%);
+    transition: opacity 0.3s; mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    pointer-events: none; position: fixed; z-index: 9999;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(0,180,255,0.45);
+    box-shadow: 0 0 10px rgba(0,180,255,0.15);
+    transform: translate(-50%,-50%);
+    transition: width 0.25s, height 0.25s, border-color 0.25s;
+  }
+
+  /* CANVAS */
+  #canvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0.5; }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    display: flex; align-items:center; justify-content:space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(6,8,15,0.75); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family:var(--font-mono); font-size:0.85rem; color:var(--blue); letter-spacing:0.08em; text-decoration:none; }
+  .nav-links { display:flex; gap:2rem; list-style:none; }
+  .nav-links a {
+    font-family:var(--font-mono); font-size:0.75rem; color:var(--muted);
+    text-decoration:none; letter-spacing:0.1em; text-transform:uppercase; transition:color 0.2s;
+    position:relative;
+  }
+  .nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; width:0; height:1px; background:var(--blue); transition:width 0.3s; }
+  .nav-links a:hover { color:var(--blue); }
+  .nav-links a:hover::after { width:100%; }
+
+  /* SECTIONS */
+  section { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:6rem 2rem; }
+
+  .section-label {
+    font-family:var(--font-mono); font-size:0.7rem; color:var(--blue);
+    letter-spacing:0.25em; text-transform:uppercase; margin-bottom:0.6rem;
+    opacity:0; animation:fadeUp 0.6s ease forwards;
+  }
+  h2.section-title {
+    font-family:var(--font-head); font-size:clamp(2rem,5vw,3.5rem); font-weight:800;
+    color:var(--white); line-height:1.05; margin-bottom:3rem;
+    opacity:0; animation:fadeUp 0.6s 0.1s ease forwards;
+  }
+
+  /* HERO */
+  #hero {
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding-top:7rem; max-width:1100px; margin:0 auto; padding-left:2rem; padding-right:2rem;
+  }
+  .hero-tag {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    font-family:var(--font-mono); font-size:0.7rem; color:var(--blue);
+    letter-spacing:0.2em; text-transform:uppercase;
+    border:1px solid var(--border); padding:0.3rem 0.8rem; border-radius:2px;
+    margin-bottom:1.5rem; width:fit-content;
+    opacity:0; animation:fadeUp 0.5s 0.1s ease forwards;
+  }
+  .hero-tag .dot { width:6px; height:6px; border-radius:50%; background:var(--blue); animation:pulse 1.5s infinite; }
+
+  h1.hero-name {
+    font-family:var(--font-head); font-size:clamp(3.5rem,10vw,7.5rem); font-weight:800;
+    color:var(--white); line-height:0.95; letter-spacing:-0.02em; margin-bottom:0.4rem;
+    opacity:0; animation:fadeUp 0.6s 0.2s ease forwards;
+  }
+  h1.hero-name span { color:var(--blue); }
+
+  .hero-role {
+    font-family:var(--font-mono); font-size:clamp(0.9rem,2.5vw,1.1rem); color:var(--muted);
+    margin-bottom:1.8rem; opacity:0; animation:fadeUp 0.6s 0.3s ease forwards;
+  }
+  .typing-cursor { display:inline-block; width:2px; height:1.1em; background:var(--blue); margin-left:3px; vertical-align:middle; animation:blink 0.9s step-end infinite; }
+
+  .hero-desc {
+    max-width:640px; font-size:1.05rem; color:var(--text); line-height:1.8; margin-bottom:2.5rem;
+    opacity:0; animation:fadeUp 0.6s 0.4s ease forwards;
+  }
+  .hero-cta { display:flex; gap:1rem; flex-wrap:wrap; opacity:0; animation:fadeUp 0.6s 0.5s ease forwards; }
+
+  .btn { font-family:var(--font-mono); font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; padding:0.75rem 1.8rem; border-radius:2px; transition:all 0.25s; cursor:pointer; display:inline-block; }
+  .btn-primary { background:var(--blue); color:#000; border:1px solid var(--blue); font-weight:700; }
+  .btn-primary:hover { background:transparent; color:var(--blue); }
+  .btn-outline { background:transparent; color:var(--text); border:1px solid var(--border); }
+  .btn-outline:hover { border-color:var(--blue); color:var(--blue); }
+
+  .hero-stats {
+    display:flex; gap:3rem; margin-top:4rem;
+    border-top:1px solid var(--border); padding-top:2rem;
+    opacity:0; animation:fadeUp 0.6s 0.6s ease forwards; flex-wrap:wrap;
+  }
+  .stat-num { font-family:var(--font-head); font-size:2.2rem; font-weight:800; color:var(--white); line-height:1; }
+  .stat-num span { color:var(--blue); }
+  .stat-label { font-family:var(--font-mono); font-size:0.65rem; color:var(--muted); letter-spacing:0.15em; text-transform:uppercase; margin-top:0.2rem; }
+
+  /* EXPERIENCE TIMELINE */
+  .timeline { position:relative; }
+  .timeline::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:linear-gradient(to bottom,var(--blue),transparent); margin-left:1px; }
+  .timeline-item {
+    padding-left:2.5rem; padding-bottom:3.5rem; position:relative;
+    opacity:0; transform:translateX(-20px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .timeline-item.visible { opacity:1; transform:translateX(0); }
+  .timeline-dot { position:absolute; left:-5px; top:0.35rem; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--blue); box-shadow:0 0 10px var(--blue); }
+  .exp-header { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:0.5rem; margin-bottom:1rem; }
+  .exp-role { font-family:var(--font-head); font-size:1.25rem; font-weight:700; color:var(--white); }
+  .exp-company { font-family:var(--font-mono); font-size:0.78rem; color:var(--blue); letter-spacing:0.08em; }
+  .exp-date { font-family:var(--font-mono); font-size:0.72rem; color:var(--muted); letter-spacing:0.1em; white-space:nowrap; }
+  .exp-bullets { list-style:none; display:flex; flex-direction:column; gap:0.6rem; }
+  .exp-bullets li { font-size:0.95rem; color:var(--text); padding-left:1.2rem; position:relative; }
+  .exp-bullets li::before { content:'▸'; position:absolute; left:0; color:var(--blue); font-size:0.7rem; top:0.2rem; }
+
+  /* PROJECTS */
+  .projects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.5rem; }
+  .proj-card {
+    background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:1.8rem;
+    opacity:0; transform:translateY(20px);
+    transition:opacity 0.5s ease, transform 0.5s ease, border-color 0.3s, box-shadow 0.3s;
+    position:relative; overflow:hidden;
+  }
+  .proj-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--blue),transparent); opacity:0; transition:opacity 0.3s; }
+  .proj-card.visible { opacity:1; transform:translateY(0); }
+  .proj-card:hover { border-color:rgba(0,180,255,0.4); box-shadow:0 0 30px rgba(0,180,255,0.07); transform:translateY(-3px); }
+  .proj-card:hover::before { opacity:1; }
+  .proj-num { font-family:var(--font-mono); font-size:0.65rem; color:var(--muted); letter-spacing:0.2em; margin-bottom:0.8rem; }
+  .proj-title { font-family:var(--font-head); font-size:1.1rem; font-weight:700; color:var(--white); margin-bottom:0.9rem; line-height:1.3; }
+  .proj-desc { font-size:0.88rem; color:var(--text); line-height:1.7; margin-bottom:1.2rem; }
+  .proj-tags { display:flex; flex-wrap:wrap; gap:0.4rem; }
+  .proj-tag { font-family:var(--font-mono); font-size:0.62rem; color:var(--blue); border:1px solid var(--blue-dim); padding:0.18rem 0.55rem; border-radius:2px; letter-spacing:0.08em; }
+
+  /* SKILLS */
+  .skills-wrapper { display:grid; gap:2.5rem; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+  .skill-group-title { font-family:var(--font-mono); font-size:0.7rem; color:var(--gold); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+  .skill-group-title::after { content:''; flex:1; height:1px; background:var(--border); }
+  .skill-tags { display:flex; flex-wrap:wrap; gap:0.5rem; }
+  .skill-tag { font-family:var(--font-mono); font-size:0.72rem; padding:0.3rem 0.7rem; border-radius:2px; color:var(--text); background:var(--bg3); border:1px solid var(--border); opacity:0; transform:scale(0.9); transition:opacity 0.3s ease, transform 0.3s ease, border-color 0.2s, color 0.2s; }
+  .skill-tag.visible { opacity:1; transform:scale(1); }
+  .skill-tag:hover { border-color:var(--blue); color:var(--blue); }
+
+  /* EDUCATION */
+  .edu-grid { display:grid; gap:1.2rem; }
+  .edu-card { background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:1.5rem 1.8rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.5rem; opacity:0; transform:translateY(16px); transition:opacity 0.5s ease, transform 0.5s ease; }
+  .edu-card.visible { opacity:1; transform:translateY(0); }
+  .edu-degree { font-family:var(--font-head); font-size:1rem; font-weight:700; color:var(--white); }
+  .edu-school { font-family:var(--font-mono); font-size:0.75rem; color:var(--blue); margin-top:0.2rem; }
+  .edu-year { font-family:var(--font-mono); font-size:0.72rem; color:var(--muted); }
+
+  /* CONTACT */
+  #contact { text-align:center; }
+  .contact-box { background:var(--bg2); border:1px solid var(--border); border-radius:6px; padding:3.5rem 2rem; max-width:640px; margin:0 auto; position:relative; overflow:hidden; }
+  .contact-box::before { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:200px; height:1px; background:linear-gradient(90deg,transparent,var(--blue),transparent); }
+  .contact-links { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top:2rem; }
+  .contact-link { font-family:var(--font-mono); font-size:0.75rem; color:var(--text); text-decoration:none; border:1px solid var(--border); padding:0.55rem 1.2rem; border-radius:2px; letter-spacing:0.08em; transition:all 0.2s; display:flex; align-items:center; gap:0.5rem; }
+  .contact-link:hover { border-color:var(--blue); color:var(--blue); }
+
+  /* FOOTER */
+  footer { position:relative; z-index:1; text-align:center; padding:1.5rem; border-top:1px solid var(--border); font-family:var(--font-mono); font-size:0.68rem; color:var(--muted); }
+
+  /* YEARS BADGE */
+  .years-badge {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    font-family:var(--font-mono); font-size:0.72rem;
+    color:var(--gold); border:1px solid rgba(255,204,68,0.2);
+    padding:0.3rem 0.8rem; border-radius:2px; margin-bottom:2rem;
+    background:rgba(255,204,68,0.04); width:fit-content;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes blink  { 0%,100%{opacity:1} 50%{opacity:0} }
+  @keyframes pulse  { 0%,100%{box-shadow:0 0 0 0 rgba(0,180,255,0.4)} 50%{box-shadow:0 0 0 5px rgba(0,180,255,0)} }
+
+  /* GLITCH */
+  .glitch { position:relative; }
+  .glitch::before, .glitch::after { content:attr(data-text); position:absolute; top:0; left:0; width:100%; height:100%; font-family:inherit; font-size:inherit; font-weight:inherit; color:inherit; clip:rect(0,0,0,0); }
+  .glitch:hover::before { animation:glitch-top 0.3s steps(2) 1; color:var(--blue); left:2px; clip:rect(0,9999px,0,0); }
+  .glitch:hover::after  { animation:glitch-bot 0.3s steps(2) 1; color:var(--gold); left:-2px; clip:rect(0,9999px,0,0); }
+  @keyframes glitch-top { 0%{clip:rect(42px,9999px,44px,0)} 25%{clip:rect(12px,9999px,59px,0)} 50%{clip:rect(48px,9999px,29px,0)} 75%{clip:rect(1px,9999px,90px,0)} 100%{clip:rect(0,9999px,0,0)} }
+  @keyframes glitch-bot { 0%{clip:rect(65px,9999px,119px,0)} 25%{clip:rect(79px,9999px,19px,0)} 50%{clip:rect(10px,9999px,82px,0)} 75%{clip:rect(97px,9999px,5px,0)} 100%{clip:rect(0,9999px,0,0)} }
+
+  @media(max-width:700px){
+    nav{padding:1rem 1.2rem} .nav-links{gap:1rem}
+    h1.hero-name{font-size:clamp(2.8rem,12vw,5rem)}
+    .hero-stats{gap:2rem}
+    .timeline::before{display:none} .timeline-item{padding-left:0} .timeline-dot{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursor-glow"></div>
+<div class="cursor-ring"  id="cursor-ring"></div>
+<div class="cursor-dot"   id="cursor-dot"></div>
+<canvas id="canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">AK<span style="color:var(--muted)">://</span>portfolio</a>
+  <ul class="nav-links">
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-tag"><span class="dot"></span> Open to senior opportunities</div>
+  <div class="years-badge">⚡ 12+ Years of Engineering Excellence</div>
+  <h1 class="hero-name glitch" data-text="Anuj">Anuj</h1>
+  <h1 class="hero-name glitch" style="color:var(--blue);animation-delay:0.25s;" data-text="Kumar.">Kumar.</h1>
+  <p class="hero-role"><span id="typed-text"></span><span class="typing-cursor"></span></p>
+  <p class="hero-desc">
+    Senior Backend & Distributed Systems Engineer with 12+ years designing and building highly concurrent, real-time platforms. Proven track record owning system design, scalability, and reliability for systems handling 10k+ concurrent sessions and million-scale data processing.
+  </p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#contact">Get in touch</a>
+    <a class="btn btn-outline" href="#projects">View work</a>
+    <a class="btn btn-outline" href="Anuj_Kumar_Senior_Backend_Engineer.pdf" download="Anuj_Kumar_Resume.pdf" style="display:inline-flex;align-items:center;gap:0.5rem;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Resume PDF
+    </a>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">12<span>+</span></div><div class="stat-label">Years Experience</div></div>
+    <div><div class="stat-num">10k<span>+</span></div><div class="stat-label">Concurrent Sessions</div></div>
+    <div><div class="stat-num">30<span>%</span></div><div class="stat-label">Latency Reduced</div></div>
+    <div><div class="stat-num">∞<span></span></div><div class="stat-label">Scale Mindset</div></div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Work Experience</div>
+  <h2 class="section-title">Where I've Built</h2>
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="exp-header">
+        <div>
+          <div class="exp-role">Senior Backend / Distributed Systems Engineer</div>
+          <div class="exp-company">Novus Connect Pvt. Ltd. · Noida, India</div>
+        </div>
+        <div class="exp-date">Jan 2015 – Present</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Owned architecture and backend development of a contact-center and outbound dialing platform handling 10k+ concurrent call sessions.</li>
+        <li>Architected a hybrid cloud and on-prem deployment model, supporting enterprise clients with different infrastructure needs.</li>
+        <li>Designed and implemented microservices-based systems using Java and Spring Boot for real-time call processing, reporting, and campaign orchestration.</li>
+        <li>Built event-driven workflows for IVR, OBD, SMS, conferencing, and missed-call systems with strict SLA requirements.</li>
+        <li>Drove capacity planning and traffic spike handling for high-volume outbound campaigns.</li>
+        <li>Built a QR-code based product authentication platform to prevent counterfeit products, handling high-volume scan requests with backend validation, audit logging, and fraud detection.</li>
+        <li>Designed an ESL (Event Socket Layer) client for FreeSWITCH to process high-volume real-time call events, ensuring reliable call state management in a high-concurrency environment.</li>
+        <li>Optimized backend performance, reducing call setup latency and processing delays by 30%.</li>
+        <li>Mentored junior engineers, conducted design reviews and code reviews, and guided best practices across teams.</li>
+      </ul>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="exp-header">
+        <div>
+          <div class="exp-role">Java Developer</div>
+          <div class="exp-company">Novus Innovations Pvt. Ltd. · Noida, India</div>
+        </div>
+        <div class="exp-date">Jun 2014 – Dec 2014</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Designed and developed a telecom billing engine for processing large volumes of Call Detail Records (CDRs).</li>
+        <li>Implemented mediation logic for accurate call rating, billing computation, and automated report generation.</li>
+        <li>Improved billing accuracy and transparency for enterprise telecom customers.</li>
+      </ul>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="exp-header">
+        <div>
+          <div class="exp-role">Software Developer</div>
+          <div class="exp-company">Coral Telecom Pvt. Ltd. · Noida, India</div>
+        </div>
+        <div class="exp-date">Jan 2014 – Jun 2014</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Built a real-time call recording and monitoring system for agent conversations.</li>
+        <li>Implemented automated email delivery and playback of recorded calls for quality and audit purposes.</li>
+        <li>Developed campaign and agent performance tracking features used by operations teams.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Key Projects & Systems</div>
+  <h2 class="section-title">Things I've Shipped</h2>
+  <div class="projects-grid">
+
+    <div class="proj-card">
+      <div class="proj-num">01 / PLATFORM</div>
+      <div class="proj-title">Distributed Contact Center Platform</div>
+      <div class="proj-desc">Designed backend services for IVR, OBD, SMS, conferencing, and call routing with real-time monitoring. Handles 10k+ concurrent sessions with strict SLA requirements and event-driven architecture.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Java</span><span class="proj-tag">Spring Boot</span>
+        <span class="proj-tag">Microservices</span><span class="proj-tag">Redis</span>
+        <span class="proj-tag">PostgreSQL</span><span class="proj-tag">IVR</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">02 / COMPLIANCE</div>
+      <div class="proj-title">DND Compliance System</div>
+      <div class="proj-desc">Built a regulatory-compliant DND scrubbing platform synced with TRAI data to block restricted numbers before dialing. Ensures full telecom regulatory compliance at scale for enterprise outbound campaigns.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Java</span><span class="proj-tag">TRAI Integration</span>
+        <span class="proj-tag">Spring Boot</span><span class="proj-tag">Batch Processing</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">03 / BILLING</div>
+      <div class="proj-title">BillMate — Billing Engine</div>
+      <div class="proj-desc">CDR mediation, rating, billing computation, and enterprise reporting. Handles large volumes of Call Detail Records with accurate mediation logic and transparent reporting for enterprise telecom customers.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Java</span><span class="proj-tag">CDR Processing</span>
+        <span class="proj-tag">Spring</span><span class="proj-tag">SQL Server</span>
+        <span class="proj-tag">Reporting</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">04 / SECURITY</div>
+      <div class="proj-title">QR Product Authentication Platform</div>
+      <div class="proj-desc">Anti-counterfeit QR-code based product authentication platform handling high-volume scan requests with backend validation, audit logging, and fraud detection mechanisms for enterprise clients.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Java</span><span class="proj-tag">Spring Boot</span>
+        <span class="proj-tag">Fraud Detection</span><span class="proj-tag">Audit Logging</span>
+        <span class="proj-tag">High Volume</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">05 / TELEPHONY</div>
+      <div class="proj-title">FreeSWITCH ESL Client</div>
+      <div class="proj-desc">Custom Event Socket Layer client for FreeSWITCH processing high-volume real-time call events, ensuring reliable call state management in a high-concurrency environment with zero dropped events.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Java</span><span class="proj-tag">FreeSWITCH</span>
+        <span class="proj-tag">ESL</span><span class="proj-tag">Real-time</span>
+        <span class="proj-tag">Concurrency</span>
+      </div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">06 / FINTECH</div>
+      <div class="proj-title">GST Filing Platform</div>
+      <div class="proj-desc">Secure REST integrations with GSTN for invoice uploads and tax filing. Handles sensitive financial data with encrypted communication and reliable retry mechanisms for government API integration.</div>
+      <div class="proj-tags">
+        <span class="proj-tag">Java</span><span class="proj-tag">REST APIs</span>
+        <span class="proj-tag">GSTN</span><span class="proj-tag">Spring Security</span>
+        <span class="proj-tag">JSON</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Technical Stack</div>
+  <h2 class="section-title">What I Work With</h2>
+  <div class="skills-wrapper">
+
+    <div>
+      <div class="skill-group-title">Backend</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Java</span><span class="skill-tag">Spring Boot</span>
+        <span class="skill-tag">Spring Cloud Gateway</span><span class="skill-tag">Microservices</span>
+        <span class="skill-tag">Hibernate / JPA</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="skill-group-title">Architecture</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Distributed Systems</span><span class="skill-tag">Event-driven Design</span>
+        <span class="skill-tag">High Availability</span><span class="skill-tag">SLA-based Systems</span>
+        <span class="skill-tag">System Design</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="skill-group-title">Concurrency & Scale</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Async Processing</span><span class="skill-tag">Thread Pools</span>
+        <span class="skill-tag">Session Lifecycle Mgmt</span><span class="skill-tag">Capacity Planning</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="skill-group-title">Caching & Messaging</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Redis (Caching)</span><span class="skill-tag">Redis Rate Limiting</span>
+        <span class="skill-tag">Redis Session Mgmt</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="skill-group-title">Databases</div>
+      <div class="skill-tags">
+        <span class="skill-tag">PostgreSQL</span><span class="skill-tag">MySQL</span>
+        <span class="skill-tag">MS SQL Server</span><span class="skill-tag">Performance Tuning</span>
+        <span class="skill-tag">Indexing</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="skill-group-title">Deployment</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Hybrid Cloud</span><span class="skill-tag">On-Prem</span>
+        <span class="skill-tag">Apache Tomcat</span><span class="skill-tag">GlassFish</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="skill-group-title">APIs & Integration</div>
+      <div class="skill-tags">
+        <span class="skill-tag">REST APIs</span><span class="skill-tag">JSON</span>
+        <span class="skill-tag">Secure Integrations</span><span class="skill-tag">FreeSWITCH ESL</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="skill-group-title">Monitoring & Reporting</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Operational Dashboards</span><span class="skill-tag">System Logs</span>
+        <span class="skill-tag">Production Reporting</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">Education</div>
+  <h2 class="section-title">Academic Background</h2>
+  <div class="edu-grid">
+    <div class="edu-card">
+      <div>
+        <div class="edu-degree">B.Tech in Computer Science</div>
+        <div class="edu-school">G.L. Bajaj Institute of Technology & Management, UPTU</div>
+      </div>
+      <div class="edu-year">2008 – 2012</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Get In Touch</div>
+  <h2 class="section-title">Let's Work Together</h2>
+  <div class="contact-box">
+    <p style="font-size:1.05rem;color:var(--text);max-width:440px;margin:0 auto 0.5rem;">
+      Open to senior backend and distributed systems engineering opportunities. Let's build something at scale.
+    </p>
+    <div class="contact-links">
+      <a class="contact-link" href="mailto:info.akdeshwal@gmail.com">✉ info.akdeshwal@gmail.com</a>
+      <a class="contact-link" href="https://linkedin.com/in/Anuj-Deshwal" target="_blank" rel="noopener">⟶ LinkedIn</a>
+      <a class="contact-link" href="Anuj_Kumar_Senior_Backend_Engineer.pdf" download="Anuj_Kumar_Resume.pdf" style="border-color:rgba(0,180,255,0.3);color:var(--blue);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Resume
+      </a>
+    </div>
+    <p style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);margin-top:1.8rem;">
+      +91 9540900714 &nbsp;·&nbsp; Noida, India
+    </p>
+  </div>
+</section>
+
+<footer>
+  <span style="color:var(--blue);">anuj kumar</span> &nbsp;·&nbsp; built with vanilla HTML · open source · © 2025
+</footer>
+
+<script>
+/* CANVAS PARTICLES */
+(function(){
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], mouse = {x:-999,y:-999};
+  function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+  window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+  const COUNT = Math.min(Math.floor(W*H/14000),90);
+  function P(){ this.reset=function(){ this.x=Math.random()*W; this.y=Math.random()*H; this.vx=(Math.random()-0.5)*0.35; this.vy=(Math.random()-0.5)*0.35; this.r=Math.random()*1.5+0.5; this.o=Math.random()*0.5+0.2; }; this.reset(); }
+  for(let i=0;i<COUNT;i++){ const p=new P(); particles.push(p); }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<140){ ctx.beginPath(); ctx.strokeStyle=`rgba(0,180,255,${0.12*(1-d/140)})`; ctx.lineWidth=0.5; ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); }
+      }
+      const mx=particles[i].x-mouse.x, my=particles[i].y-mouse.y, md=Math.sqrt(mx*mx+my*my);
+      if(md<160){ ctx.beginPath(); ctx.strokeStyle=`rgba(0,180,255,${0.3*(1-md/160)})`; ctx.lineWidth=0.8; ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(mouse.x,mouse.y); ctx.stroke(); }
+    }
+    for(const p of particles){
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=`rgba(0,180,255,${p.o})`; ctx.fill();
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* TYPING */
+(function(){
+  const phrases=['Senior Backend Engineer','Distributed Systems Architect','Java Spring Boot Expert','High-Concurrency Platform Builder','Real-time Telephony Systems Dev'];
+  let pIdx=0,cIdx=0,deleting=false;
+  const el=document.getElementById('typed-text');
+  function type(){
+    const phrase=phrases[pIdx];
+    if(!deleting){ el.textContent=phrase.slice(0,cIdx+1); cIdx++; if(cIdx===phrase.length){deleting=true;setTimeout(type,1800);return;} }
+    else { el.textContent=phrase.slice(0,cIdx-1); cIdx--; if(cIdx===0){deleting=false;pIdx=(pIdx+1)%phrases.length;} }
+    setTimeout(type,deleting?45:80);
+  }
+  setTimeout(type,800);
+})();
+
+/* CURSOR GLOW */
+(function(){
+  const glow=document.getElementById('cursor-glow');
+  const dot=document.getElementById('cursor-dot');
+  const ring=document.getElementById('cursor-ring');
+  let mx=-999,my=-999,rx=-999,ry=-999;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  function tick(){
+    dot.style.left=mx+'px'; dot.style.top=my+'px';
+    rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    glow.style.setProperty('--cx',mx+'px'); glow.style.setProperty('--cy',my+'px');
+    requestAnimationFrame(tick);
+  }
+  tick();
+  document.querySelectorAll('a,button,.proj-card,.skill-tag,.btn').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ ring.style.width='54px'; ring.style.height='54px'; ring.style.borderColor='var(--blue)'; ring.style.boxShadow='0 0 18px rgba(0,180,255,0.35)'; });
+    el.addEventListener('mouseleave',()=>{ ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(0,180,255,0.45)'; ring.style.boxShadow='0 0 10px rgba(0,180,255,0.15)'; });
+  });
+  document.addEventListener('mouseleave',()=>{dot.style.opacity='0';ring.style.opacity='0';});
+  document.addEventListener('mouseenter',()=>{dot.style.opacity='1';ring.style.opacity='1';});
+})();
+
+/* SCROLL REVEAL */
+(function(){
+  const items=document.querySelectorAll('.timeline-item,.proj-card,.edu-card,.skill-tag');
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const delay=e.target.classList.contains('skill-tag')?(Array.from(e.target.parentElement.children).indexOf(e.target))*40:0;
+        setTimeout(()=>{ e.target.classList.add('visible'); },delay);
+        obs.unobserve(e.target);
+      }
+    });
+  },{threshold:0.12});
+  items.forEach(el=>obs.observe(el));
+})();
+</script>
+</body>
+</html>
